@@ -1,7 +1,6 @@
 import math
 
-from matrix4 import Matrix4
-
+from .matrix4 import Matrix4
 
 class Vector3:
     def __init__(self, x, y, z):

@@ -1,22 +1,31 @@
+from importlib.resources import as_file, files
+
 import pygame
 
-from camera import Camera
-from hidden_line_removal import HiddenLineRemoval
-from object_3D import Object3D
-from vector3 import Vector3
+from ..geometry import Object3D, Vector3
+from ..pipeline import Camera, HiddenLineRemoval
 
 
-def main(width, height):
+def main(width: int = 800, height: int = 600):
     pygame.init()
     screen = pygame.display.set_mode((width, height))
     pygame.display.set_caption('Каркасная модель')
     clock = pygame.time.Clock()
 
+    models = files("wireframe_render").joinpath(
+        "assets",
+        "models",
+    )
+
     cube = Object3D()
-    cube.load_from_file('cube.dat')
+
+    with as_file(models.joinpath("cube.dat")) as path:
+        cube.load_from_file(path)
 
     custom_obj = Object3D()
-    custom_obj.load_from_file('custom.dat')
+
+    with as_file(models.joinpath("custom.dat")) as path:
+        custom_obj.load_from_file(path)
 
     current_obj = cube
 
@@ -72,7 +81,7 @@ def main(width, height):
 
         for v in verts_view:
             # Перспективное преобразование X = d * x / z
-            if v.z > 0.1: # Отсечение того, что за камерой (z > 0)
+            if v.z > 0.1:  # Отсечение того, что за камерой (z > 0)
                 # x_screen = d * x / z
                 x_proj = camera.d * v.x / v.z
                 y_proj = camera.d * v.y / v.z
@@ -99,7 +108,7 @@ def main(width, height):
                 avg_z = (v1.z + v2.z + v3.z) / 3
                 sorted_triangles.append((avg_z, triangle))
 
-            sorted_triangles.sort(key=lambda x: x[0], reverse=True) # от дальнего к ближнему
+            sorted_triangles.sort(key=lambda x: x[0], reverse=True)  # от дальнего к ближнему
 
             for z_value, triangle in sorted_triangles:
                 p1, p2, p3 = projected[triangle[0]], projected[triangle[1]], projected[triangle[2]]
@@ -123,7 +132,7 @@ def main(width, height):
                     final_segments.append((v1, v2))
 
         line_color = (0, 255, 0) if hlr_active else (200, 200, 200)
-        
+
         for p, q in final_segments:
             def proj(point):
                 if point.z <= 0.1:
@@ -158,4 +167,4 @@ def main(width, height):
 
 
 if __name__ == '__main__':
-    main(800, 600)
+    main()

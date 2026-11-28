@@ -1,4 +1,4 @@
-from matrix4 import Matrix4
+from ..geometry import Matrix4
 
 
 class Camera:
